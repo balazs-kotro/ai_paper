@@ -1,0 +1,2 @@
+# Runtime dependencies — add packages as the project grows.
+pytest

@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# Test and tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Environment and secrets
+.env
+.env.*
+
+# Large or generated outputs
+data/
+figures/
+tables/
+
+# Prompt/response logs (local only; folder kept via .gitkeep)
+prompt_logs/*
+!prompt_logs/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db

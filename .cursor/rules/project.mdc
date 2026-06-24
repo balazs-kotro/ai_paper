@@ -1,0 +1,90 @@
+---
+description: Python research project layout and conventions
+alwaysApply: true
+---
+
+# ai_paper project conventions
+
+Read **`SOUL.md`** at the repo root for persona, stack, outputs, and reproducibility expectations.
+
+## Layout
+
+- `src/` — application and analysis code (Python package)
+- `test/` — pytest tests mirroring `src/` structure
+- `data/` — input datasets (not committed when large; mount in Docker)
+- `figures/` — generated PNG plots for the paper
+- `tables/` — generated CSV tables for the paper
+- `model_description/` — model documentation (Markdown)
+- `data_description/` — dataset documentation (Markdown)
+- `prompt_logs/` — local prompt/response logs (gitignored)
+
+Keep generated outputs in `figures/` and `tables/`, not in `src/`. Intermittent artifacts are **CSV** and **PNG** only.
+
+## Configuration
+
+- Use **YAML** config files (e.g. under `config/` when introduced); never hardcode paths or parameters
+- Load settings at runtime; keep defaults in YAML, not in source code
+
+## Prompt logging (mandatory)
+
+**Every turn:** before finishing a response, append the user's prompt and your full answer to a log file under `prompt_logs/`. This is required — never skip it.
+
+- File: `prompt_logs/YYYY-MM-DD.md` (one file per calendar day; append each turn)
+- Format:
+
+```markdown
+## YYYY-MM-DDTHH:MM:SS — user
+
+<verbatim user message>
+
+## YYYY-MM-DDTHH:MM:SS — assistant
+
+<full assistant response>
+```
+
+- Use UTC timestamps in the heading
+- Log the complete user message and your complete reply (not a summary)
+- Do not commit log files; they stay local (see `.gitignore`)
+
+## Python
+
+- Target Python 3.12 (see Dockerfile)
+- Add runtime deps to `requirements.txt`
+- Prefer small, focused modules under `src/`
+- **YAGNI** — build only what is needed now; no speculative abstractions, helpers, or config
+
+## Code organization
+
+- Prefer **classes** to group related state and behavior when it fits naturally
+- Keep modules small; one primary class or concern per file when practical
+- Put logic in `src/`; tests live in `test/` and exercise the functions/methods defined there
+
+## Testing
+
+- Use **pytest** only — not `unittest`
+- One test function per behavior; write plain `test_*` functions, not classes
+- **No parametric tests** — no `@pytest.mark.parametrize`, no `pytest.parametrize`
+- Mirror `src/` layout in `test/` (e.g. `src/foo.py` → `test/test_foo.py`)
+
+```python
+# src/stats.py
+class RollingMean:
+    def compute(self, values: list[float]) -> float:
+        ...
+
+# test/test_stats.py
+def test_rolling_mean_compute_returns_average():
+    assert RollingMean().compute([1.0, 2.0, 3.0]) == 2.0
+```
+
+## Workflow
+
+- `make install` — install dependencies
+- `make test` — run pytest
+- `make docker-build` / `make docker-run` — container workflow
+
+## Changes
+
+- Minimize scope; match existing style in touched files
+- Do not add unrelated files (README, extra configs) unless asked
+- Only commit when explicitly requested
